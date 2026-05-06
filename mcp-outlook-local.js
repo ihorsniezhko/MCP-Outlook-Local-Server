@@ -343,9 +343,13 @@ function buildDateFilter(startISO, endISO, fieldName = "[Start]") {
         const fromSenderFilter = fromSender ? String(fromSender).toLowerCase() : null;
         const results = [];
 
-        // Items is 1-based in COM; iterate from 1..count
+        // Items is 1-based in COM; after Sort("[ReceivedTime]", true) the
+        // collection is in descending order (newest first), so iterate from 1
+        // upwards. We scan up to max*10 items to leave room for filter misses
+        // (unreadOnly / fromSender / query) without giving up too early.
         const count = items.Count;
-        for (let i = count; i >= Math.max(1, count - max * 10); i--) {
+        const limit = Math.min(count, Math.max(max * 10, max));
+        for (let i = 1; i <= limit; i++) {
           if (results.length >= max) break;
           try {
             const mail = items.Item(i);
